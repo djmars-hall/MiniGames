@@ -180,5 +180,31 @@ namespace Tests
             Assert.AreEqual(BlockType.Neither, resultX, "Should not detect X win with mixed pieces");
             Assert.AreEqual(BlockType.Neither, resultO, "Should not detect O win with mixed pieces");
         }
+
+        [Test]
+        public void TestWinAcrossQuadrants()
+        {
+            // Test win that spans across multiple quadrants - horizontal across middle
+            for (int j = 1; j < 6; j++)
+            {
+                blocks[2, j].SetBlockType(BlockType.X);
+            }
+
+            BlockType result = Pentago_Scan.CheckWinConditions(blocks, BlockType.X);
+            Assert.AreEqual(BlockType.X, result, "Should detect win across quadrants");
+        }
+
+        [Test]
+        public void TestLongDiagonalWin()
+        {
+            // Test 5-in-a-row diagonal starting from (1,1)
+            for (int i = 0; i < 5; i++)
+            {
+                blocks[1 + i, 1 + i].SetBlockType(BlockType.O);
+            }
+
+            BlockType result = Pentago_Scan.CheckWinConditions(blocks, BlockType.O);
+            Assert.AreEqual(BlockType.O, result, "Should detect long diagonal win");
+        }
     }
 }
