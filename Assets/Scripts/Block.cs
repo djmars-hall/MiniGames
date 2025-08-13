@@ -11,16 +11,33 @@ namespace TickTackToe_Game
         [SerializeField] private TextMeshProUGUI text;
         private BlockType type;
         private Block_Board board;
+        private Pentago_Board pentagoBoard;
 
         public void SetUp(Block_Board board, Vector2 location)
         {
             this.type = BlockType.Neither;
             this.board = board;
+            this.pentagoBoard = null;
+            UpdateBlockText();
+            this.transform.position = new Vector3(location.x, this.transform.position.y, location.y);
+        }
+
+        public void SetUp(Pentago_Board board, Vector2 location)
+        {
+            this.type = BlockType.Neither;
+            this.board = null;
+            this.pentagoBoard = board;
             UpdateBlockText();
             this.transform.position = new Vector3(location.x, this.transform.position.y, location.y);
         }
 
         private void SetBlockType(BlockType type)
+        {
+            this.type = type;
+            UpdateBlockText();
+        }
+
+        public void SetBlockType(BlockType type)
         {
             this.type = type;
             UpdateBlockText();
@@ -52,13 +69,20 @@ namespace TickTackToe_Game
 
         public void ButtonPress()
         {
-            //Debug.Log("Button Pressed?");
-            if (board.tickTackToe.AttemptButtonPress(type)) { return; }
-
-            //Debug.Log("Yes Button Pressed");
-
-            SetBlockType(board.tickTackToe.GetCurrentTurn());
-            board.CheckBoardState();
+            // Handle TicTacToe board
+            if (board != null && board.tickTackToe != null)
+            {
+                if (board.tickTackToe.AttemptButtonPress(type)) { return; }
+                SetBlockType(board.tickTackToe.GetCurrentTurn());
+                board.CheckBoardState();
+            }
+            // Handle Pentago board
+            else if (pentagoBoard != null && pentagoBoard.pentago != null)
+            {
+                if (pentagoBoard.pentago.AttemptButtonPress(type)) { return; }
+                SetBlockType(pentagoBoard.pentago.GetCurrentTurn());
+                pentagoBoard.OnPiecePlace();
+            }
         }
 
     }
